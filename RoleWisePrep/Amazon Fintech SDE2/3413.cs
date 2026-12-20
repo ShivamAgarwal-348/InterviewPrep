@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net.Sockets;
 using System.Text;
 
 namespace RoleWisePrep.Amazon_Fintech_SDE2
@@ -138,7 +139,41 @@ namespace RoleWisePrep.Amazon_Fintech_SDE2
         {
             public long MaximumCoins(int[][] coins, int k)
             {
+                Array.Sort(coins, (a, b) => a[0].CompareTo(b[0]));
+                var reversedArr = coins.Reverse().Select(coin => new int[] { -coin[1], -coin[0], coin[2] }).ToArray();
 
+                return Math.Max(MaxCoinsInWindow(coins, k), MaxCoinsInWindow(reversedArr, k));
+            }
+
+            public long MaxCoinsInWindow(int[][] coins, int k)
+            {
+                long maxAns = 0;
+                int nextRange = 0;
+                long totalCoinsInWindow = 0;
+
+                for (int i = 0; i < coins.Length; i++)
+                {
+                    int windowEnd = coins[i][0] + k - 1;
+
+                    while (nextRange < coins.Length && coins[nextRange][1] <= windowEnd)
+                    {
+                        totalCoinsInWindow += Math.Abs((long)coins[nextRange][2]) * (long)(coins[nextRange][1] - coins[nextRange][0] + 1);
+                        nextRange++;
+                    }
+
+                    long partialWindow = 0;
+
+                    if (nextRange < coins.Length && windowEnd >= coins[nextRange][0])
+                    {
+                        partialWindow = Math.Abs((long)coins[nextRange][2]) * (long)(windowEnd - coins[nextRange][0] + 1);
+                    }
+
+                    maxAns = Math.Max(maxAns, totalCoinsInWindow + partialWindow);
+
+                    totalCoinsInWindow -= Math.Abs((long)coins[i][2]) * (long)(coins[i][1] - coins[i][0] + 1);
+                }
+
+                return maxAns;
             }
         }
     }
